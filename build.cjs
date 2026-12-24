@@ -8,7 +8,32 @@ function write(name,body){
  fs.writeFileSync('dist/'+name,body)
 }
 const hash=data=>crypto.createHash('sha256').update(data).digest('hex').slice(0,14)
-let html=fs.readFileSync('index.html','utf8').replace(/data:(?:image|video)\/(avif|jpeg|webp|png|mp4);base64,([A-Za-z0-9+/=]+)/g,(_,ext,data)=>{
+const media=JSON.parse(fs.readFileSync('portadas.json','utf8'))
+let source=fs.readFileSync('index.html','utf8')
+const photos=JSON.parse(source.match(/const bbPhotos=(.*)/)[1])
+for(const [id,ids] of [[65,[64,65,66,67,68]],[69,[69]],[70,[70,71,72,73,74]],[74,[75,142,143,176]],[143,[144,167]],[145,[145]]]){
+ const photo=photos.find(([ns])=>ns[0]===id)
+ photo[0]=ids
+ if(media[id])photo[1]=media[id]
+}
+source=source.replace(/const bbPhotos=.*/,()=> 'const bbPhotos='+JSON.stringify(photos))
+ .replace('const bbTopo={',()=> 'const bbTopo={'+JSON.stringify(media.topo).slice(1,-1)+',')
+ .replace('function byFacing',`const extra={n:'Proyecto sin número',s:2,r:18,original:18,num:176,label:'P',g:'PROY',grade:'Proy',c:6,t:'',o:'',facing:null}
+sources[2].tib.push(extra);bloques.push(extra)
+function byFacing`)
+ .replace("ns.join(' · ')","ns.map(k=>k===176?'P':k).join(' · ')")
+ .replace("ids.includes(1)?","box.querySelector('[data-line]')?")
+ .replace("':k+' · '+","':(b.label||k)+' · '+")
+ .replace("+(k===1?'#121613':'white')", "+(b.c<3&&!variant?'#121613':'white')")
+ .replace('font-size="27" text-anchor','font-size="'+ "'+(k>=100?20:27)+'" +'" text-anchor')
+ .replace("bold\">'+k+'</text>","bold\">'+(k===176?'P':k)+'</text>")
+ .replace('657 entradas de croquis','658 entradas con variantes').replace('182 entradas','183 entradas')
+ .replace('const sec=',()=> 'const sectorCovers='+JSON.stringify(media.covers)+'\nconst sec=')
+ .replace('i===2?cover20:maps[i]','i===2?cover20:sectorCovers[i]')
+ .replace(/\$\{active===2\?`<img src="\$\{cover20\}"[^]*?<\/svg>`\}/,()=>'<img src="${active===2?cover20:sectorCovers[active]}" alt="Sector ${sec[active]}">')
+ .replace(/\.card:nth-child\(n\+4\)\{[^}]*\}\.card:nth-child\(4\)\{[^}]*\}/,'')
+ .replace(/poster="data:image[^"]+" src="data:video[^"]+"/,()=> 'poster="'+media.poster+'" src="'+media.video+'"')
+let html=source.replace(/data:(?:image|video)\/(avif|jpeg|webp|png|mp4);base64,([A-Za-z0-9+/=]+)/g,(_,ext,data)=>{
  const bytes=Buffer.from(data,'base64'),name='media/'+hash(bytes)+'.'+ext
  write(name,bytes)
  return '/'+name
@@ -50,7 +75,7 @@ for(const [route,path] of Object.entries(routes)){
  }
  if(route)body=body.replace('<h2>','<h2 aria-level="1">')
  const [label,desc]=meta[route],title=label+(route?' | Barruecos Boulder':'')
- const image=origin+run('cover20')
+ const image=origin+run(route.startsWith('sector/')&&route!=='sector/2'?'sectorCovers['+route.slice(-1)+']':'cover20')
  let head='<title>'+title+'</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+image+'">'
  head+='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':route?'WebPage':'WebSite',name:label,url,description:desc,inLanguage:'es',image})+'</script>'
  if(!route)head+='<meta name="google-site-verification" content="Z7bzr42RLX-4MaSUc-YXIQ7iazDrUtV6CZPKZ7BUC1E" /><meta name="msvalidate.01" content="6188AB0B7FCC040F60ADD9F63B95AEC0" />'
