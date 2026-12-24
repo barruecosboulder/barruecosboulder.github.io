@@ -53,6 +53,7 @@ for(const [route,path] of Object.entries(routes)){
  const image=origin+run('cover20')
  let head='<title>'+title+'</title><meta name="description" content="'+desc+'"><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'"><meta property="og:title" content="'+title+'"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:description" content="'+desc+'"><meta property="og:image" content="'+image+'">'
  head+='<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@type':route?'WebPage':'WebSite',name:label,url,description:desc,inLanguage:'es',image})+'</script>'
+ if(!route)head+='<meta name="google-site-verification" content="Z7bzr42RLX-4MaSUc-YXIQ7iazDrUtV6CZPKZ7BUC1E" />'
  const page=template.replace('<!--META-->',()=>head).replace('data-route="ROUTE"','data-route="'+route+'"').replace('<main></main>',()=>'<main>'+body+'</main>')+'<script src="/'+asset+'"></script></body></html>'
  if(page.includes('noindex')||!page.includes('rel="canonical"'))throw Error(path)
  write(path+'index.html',page);urls.push(url)
