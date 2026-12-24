@@ -24,7 +24,7 @@ js='const routes='+JSON.stringify(routes)+'\n'+'const currentRoute=()=>location.
 js=js.replace('wxLoad();if(!inside',`if(main.querySelector('h2')&&!main.querySelector('h1'))main.querySelector('h2').setAttribute('aria-level','1');wxLoad();if(!inside`)
 const asset='guia-'+hash(js)+'.js'
 write(asset,js)
-let template=links(html.split('<script>')[0]).replace(/<meta name="robots"[^]*?<style>/,'<!--META--><style>').replace('<header>','<body data-route="ROUTE"><header>').replace(' · Demo ·',' · ')
+let template=links(html.split('<script>')[0]).replace(/<meta name="robots"[^]*?<style>/,'<!--META--><style>').replace('<html lang="es">','<html lang="es"><head>').replace('<header>','</head><body data-route="ROUTE"><header>').replace(' · Demo ·',' · ')
 const main={querySelector:()=>null,querySelectorAll:()=>[]},rows={},form={addEventListener(){}}
 const env=vm.createContext({document:{querySelector:q=>q==='main'?main:{querySelector:()=>form},getElementById:k=>k==='trRows'?rows:null,addEventListener(){},body:{dataset:{route:''}}},window:{},location:{hash:''},ResizeObserver:class{observe(){}},matchMedia:()=>({matches:true}),scrollTo(){},setInterval(){}})
 const run=code=>vm.runInContext(code,env,{timeout:5000})
@@ -58,6 +58,7 @@ for(const [route,path] of Object.entries(routes)){
  if(page.includes('noindex')||!page.includes('rel="canonical"'))throw Error(path)
  write(path+'index.html',page);urls.push(url)
 }
+write('google351daae692b940ee.html','google-site-verification: google351daae692b940ee.html')
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(u=>'<url><loc>'+u+'</loc></url>').join('\n')+'</urlset>')
 write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n')
 console.log(urls.length,'páginas',total,'entradas')
